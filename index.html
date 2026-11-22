@@ -7,6 +7,9 @@
   <meta name="description" content="Your training, habits and progress in one place.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="./css/style.css">
   <title>GymTrack — Build your consistency</title>
 </head>
@@ -27,7 +30,7 @@
         </div>
         <div class="daily-card">
           <div class="card-top"><div><span class="eyebrow">DAILY PROGRESS</span><h2 id="dailyPercent">0% <span class="muted">complete</span></h2></div><div class="ring" id="progressRing"><span id="ringPercent">0%</span></div></div>
-          <div class="progress-track"><div class="progress-fill" id="dailyBar"></div></div>
+          <div class="progress-track" role="progressbar" aria-label="Daily habit progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="dailyBar"></div></div>
           <div class="progress-foot"><span id="completedCount">0 of 0 habits completed</span><span>LET'S GO</span></div>
         </div>
         <div class="section-heading"><div><span class="eyebrow">STAY CONSISTENT</span><h2>Today's habits</h2></div><button class="text-button" data-go="habits">VIEW ALL ↗</button></div>
@@ -67,16 +70,16 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><small>HOME</small></button>
-      <button class="nav-item" data-page="workouts"><span class="nav-icon">✳</span><small>WORKOUTS</small></button>
-      <button class="nav-item" data-page="habits"><span class="nav-icon">✓</span><small>HABITS</small></button>
-      <button class="nav-item" data-page="progress"><span class="nav-icon">▥</span><small>PROGRESS</small></button>
+      <button class="nav-item active" data-page="home" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><small>HOME</small></button>
+      <button class="nav-item" data-page="workouts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><small>WORKOUTS</small></button>
+      <button class="nav-item" data-page="habits"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.5"/></svg></span><small>HABITS</small></button>
+      <button class="nav-item" data-page="progress"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg></span><small>PROGRESS</small></button>
     </nav>
   </div>
 
-  <dialog class="modal" id="habitModal"><form id="habitForm" method="dialog"><div class="modal-head"><div><span class="eyebrow">MAKE IT A ROUTINE</span><h2>New habit</h2></div><button type="button" class="close-button" data-close="habitModal">×</button></div><label for="habitName">Habit name</label><input id="habitName" maxlength="42" placeholder="e.g. 10 min stretching" required><label for="habitCategory">Category</label><select id="habitCategory"><option value="Training">Training</option><option value="Recovery">Recovery</option><option value="Nutrition">Nutrition</option><option value="Mindset">Mindset</option></select><label for="habitTarget">Daily target <span class="muted">(optional)</span></label><input id="habitTarget" maxlength="50" placeholder="e.g. 2 litres of water"><button class="primary-button full-button" type="submit">ADD HABIT</button></form></dialog>
+  <dialog class="modal" id="habitModal"><form id="habitForm" method="dialog"><div class="modal-head"><div><span class="eyebrow">MAKE IT A ROUTINE</span><h2>New habit</h2></div><button type="button" class="close-button" data-close="habitModal" aria-label="Close">×</button></div><label for="habitName">Habit name</label><input id="habitName" maxlength="42" placeholder="e.g. 10 min stretching" required><label for="habitCategory">Category</label><select id="habitCategory"><option value="Training">Training</option><option value="Recovery">Recovery</option><option value="Nutrition">Nutrition</option><option value="Mindset">Mindset</option></select><label for="habitTarget">Daily target <span class="muted">(optional)</span></label><input id="habitTarget" maxlength="50" placeholder="e.g. 2 litres of water"><button class="primary-button full-button" type="submit">ADD HABIT</button></form></dialog>
 
-  <dialog class="modal" id="workoutModal"><form id="workoutForm" method="dialog"><div class="modal-head"><div><span class="eyebrow">SESSION COMPLETE</span><h2>Log workout</h2></div><button type="button" class="close-button" data-close="workoutModal">×</button></div><label for="workoutName">Workout name</label><input id="workoutName" maxlength="48" placeholder="e.g. Upper body" required><label for="workoutType">Training type</label><select id="workoutType"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper body</option><option>Lower body</option><option>Full body</option><option>Cardio</option><option>Other</option></select><label for="workoutDuration">Duration (minutes)</label><input id="workoutDuration" type="number" min="1" max="600" placeholder="60"><label for="workoutNote">Notes <span class="muted">(optional)</span></label><textarea id="workoutNote" rows="3" maxlength="240" placeholder="How did it go?"></textarea><button class="primary-button full-button" type="submit">SAVE WORKOUT</button></form></dialog>
+  <dialog class="modal" id="workoutModal"><form id="workoutForm" method="dialog"><div class="modal-head"><div><span class="eyebrow">SESSION COMPLETE</span><h2>Log workout</h2></div><button type="button" class="close-button" data-close="workoutModal" aria-label="Close">×</button></div><label for="workoutName">Workout name</label><input id="workoutName" maxlength="48" placeholder="e.g. Upper body" required><label for="workoutType">Training type</label><select id="workoutType"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper body</option><option>Lower body</option><option>Full body</option><option>Cardio</option><option>Other</option></select><label for="workoutDuration">Duration (minutes)</label><input id="workoutDuration" type="number" min="1" max="600" placeholder="60"><label for="workoutNote">Notes <span class="muted">(optional)</span></label><textarea id="workoutNote" rows="3" maxlength="240" placeholder="How did it go?"></textarea><button class="primary-button full-button" type="submit">SAVE WORKOUT</button></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./js/app.js"></script>
 </body>
