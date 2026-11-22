@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="Your training, habits and progress in one place.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
+  <title>GymTrack — Build your consistency</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="GymTrack home"><span class="brand-mark">G</span><span>GYM<span class="accent">TRACK</span></span></a>
+      <button class="icon-button" id="installBtn" aria-label="Install app" hidden>↓</button>
+      <button class="avatar" id="profileBtn" aria-label="Profile">K</button>
+    </header>
+
+    <main id="appMain">
+      <section class="page active" id="homePage" aria-labelledby="greeting">
+        <div class="eyebrow" id="todayLabel">YOUR DAILY CHECK-IN</div>
+        <div class="hero-heading">
+          <div><h1 id="greeting">Show up.<br><span class="muted">Get stronger.</span></h1><p class="subheading">Small wins build big results.</p></div>
+          <div class="streak-badge"><span>🔥</span><strong id="streakCount">0</strong><small>DAY STREAK</small></div>
+        </div>
+        <div class="daily-card">
+          <div class="card-top"><div><span class="eyebrow">DAILY PROGRESS</span><h2 id="dailyPercent">0% <span class="muted">complete</span></h2></div><div class="ring" id="progressRing"><span id="ringPercent">0%</span></div></div>
+          <div class="progress-track"><div class="progress-fill" id="dailyBar"></div></div>
+          <div class="progress-foot"><span id="completedCount">0 of 0 habits completed</span><span>LET'S GO</span></div>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">STAY CONSISTENT</span><h2>Today's habits</h2></div><button class="text-button" data-go="habits">VIEW ALL ↗</button></div>
+        <div class="habit-list" id="homeHabits"></div>
+        <div class="section-heading workout-heading"><div><span class="eyebrow">KEEP THE MOMENTUM</span><h2>Training this week</h2></div><button class="text-button" data-go="workouts">LOG WORKOUT +</button></div>
+        <div class="week-card" id="weekSummary"></div>
+      </section>
+
+      <section class="page" id="workoutsPage" aria-labelledby="workoutsTitle">
+        <div class="eyebrow">PUT IN THE WORK</div><h1 id="workoutsTitle">Your training<span class="accent">.</span></h1>
+        <p class="subheading">Every session counts. Keep your progress moving.</p>
+        <div class="stats-grid">
+          <div class="stat-card"><span class="eyebrow">THIS WEEK</span><strong id="workoutWeekCount">0</strong><small>WORKOUTS</small></div>
+          <div class="stat-card"><span class="eyebrow">TOTAL LOGGED</span><strong id="workoutTotal">0</strong><small>SESSIONS</small></div>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">YOUR ACTIVITY</span><h2>Workout history</h2></div></div>
+        <div class="workout-list" id="workoutList"></div>
+        <button class="primary-button full-button" id="openWorkoutModal">＋ LOG A WORKOUT</button>
+      </section>
+
+      <section class="page" id="habitsPage" aria-labelledby="habitsTitle">
+        <div class="eyebrow">WIN THE DAY</div><h1 id="habitsTitle">Daily habits<span class="accent">.</span></h1>
+        <p class="subheading">Build a routine that supports your training.</p>
+        <div class="habit-summary"><div><strong id="habitDone">0/0</strong><span>DONE TODAY</span></div><div><strong id="habitStreak">0 🔥</strong><span>CURRENT STREAK</span></div></div>
+        <div class="section-heading"><div><span class="eyebrow">YOUR ROUTINE</span><h2>My habits</h2></div><button class="text-button" id="openHabitModal">＋ ADD NEW</button></div>
+        <div class="habit-list large-list" id="allHabits"></div>
+      </section>
+
+      <section class="page" id="progressPage" aria-labelledby="progressTitle">
+        <div class="eyebrow">THE WORK ADDS UP</div><h1 id="progressTitle">Your progress<span class="accent">.</span></h1>
+        <p class="subheading">A little better, week after week.</p>
+        <div class="progress-feature"><span class="eyebrow">HABITS COMPLETED THIS WEEK</span><strong id="weeklyHabitCount">0</strong><div class="week-bars" id="weekBars"></div><div class="week-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div></div>
+        <div class="stats-grid progress-stats"><div class="stat-card"><span class="eyebrow">WORKOUTS</span><strong id="progressWorkouts">0</strong><small>THIS WEEK</small></div><div class="stat-card"><span class="eyebrow">HABIT RATE</span><strong id="habitRate">0%</strong><small>THIS WEEK</small></div></div>
+        <div class="section-heading"><div><span class="eyebrow">YOUR JOURNEY</span><h2>Last 7 days</h2></div></div>
+        <div class="activity-list" id="activityList"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><small>HOME</small></button>
+      <button class="nav-item" data-page="workouts"><span class="nav-icon">✳</span><small>WORKOUTS</small></button>
+      <button class="nav-item" data-page="habits"><span class="nav-icon">✓</span><small>HABITS</small></button>
+      <button class="nav-item" data-page="progress"><span class="nav-icon">▥</span><small>PROGRESS</small></button>
+    </nav>
+  </div>
+
+  <dialog class="modal" id="habitModal"><form id="habitForm" method="dialog"><div class="modal-head"><div><span class="eyebrow">MAKE IT A ROUTINE</span><h2>New habit</h2></div><button type="button" class="close-button" data-close="habitModal">×</button></div><label for="habitName">Habit name</label><input id="habitName" maxlength="42" placeholder="e.g. 10 min stretching" required><label for="habitCategory">Category</label><select id="habitCategory"><option value="Training">Training</option><option value="Recovery">Recovery</option><option value="Nutrition">Nutrition</option><option value="Mindset">Mindset</option></select><label for="habitTarget">Daily target <span class="muted">(optional)</span></label><input id="habitTarget" maxlength="50" placeholder="e.g. 2 litres of water"><button class="primary-button full-button" type="submit">ADD HABIT</button></form></dialog>
+
+  <dialog class="modal" id="workoutModal"><form id="workoutForm" method="dialog"><div class="modal-head"><div><span class="eyebrow">SESSION COMPLETE</span><h2>Log workout</h2></div><button type="button" class="close-button" data-close="workoutModal">×</button></div><label for="workoutName">Workout name</label><input id="workoutName" maxlength="48" placeholder="e.g. Upper body" required><label for="workoutType">Training type</label><select id="workoutType"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper body</option><option>Lower body</option><option>Full body</option><option>Cardio</option><option>Other</option></select><label for="workoutDuration">Duration (minutes)</label><input id="workoutDuration" type="number" min="1" max="600" placeholder="60"><label for="workoutNote">Notes <span class="muted">(optional)</span></label><textarea id="workoutNote" rows="3" maxlength="240" placeholder="How did it go?"></textarea><button class="primary-button full-button" type="submit">SAVE WORKOUT</button></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./js/app.js"></script>
+</body>
+</html>
