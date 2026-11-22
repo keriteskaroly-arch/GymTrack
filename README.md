@@ -32,4 +32,4 @@ GitHub Pages on a GitHub Free account requires a public repository. Publishing a
 MVP data is stored on this device/browser using localStorage. It does not sync between devices yet. Clearing browser site data can remove locally stored records.
 
 ## Stack
-HTML, CSS and vanilla JavaScript. No build step. The only external resource is the Google Fonts stylesheet (DM Sans, Space Grotesk); offline, the app falls back to system fonts.
+HTML, CSS and vanilla JavaScript. No build step or external runtime dependencies.
