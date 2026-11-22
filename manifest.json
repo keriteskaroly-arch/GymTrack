@@ -1,0 +1,14 @@
+{
+  "name": "GymTrack — Fitness & Habit Tracker",
+  "short_name": "GymTrack",
+  "description": "Track your workouts, habits and progress.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10110f",
+  "theme_color": "#10110f",
+  "orientation": "portrait",
+  "icons": [
+    {"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
