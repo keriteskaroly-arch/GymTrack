@@ -263,6 +263,44 @@ label { display: block; font-size: 12px; color: #b4baad; font-weight: 700; margi
 }
 .empty-state strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 5px; }
 
+/* Muscle map */
+.muscle-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 40px; padding: 0 14px; border-radius: 20px;
+  border: 1px solid #343a30; background: #11130f; color: var(--muted);
+  font-size: 13px; font-weight: 700; transition: background-color .15s, border-color .15s, color .15s;
+}
+.chip[aria-pressed="true"] { background: var(--lime-soft); border-color: var(--lime); color: var(--lime); }
+.muscle-card {
+  background: linear-gradient(145deg, #20251c, #191c17);
+  border: 1px solid #343b2b; border-radius: var(--radius); padding: 18px; margin-bottom: 30px;
+}
+.body-views { display: flex; gap: 8px; justify-content: center; }
+.body-views figure { margin: 0; flex: 1; max-width: 190px; text-align: center; }
+.body-views svg { width: 100%; height: auto; display: block; }
+.body-views figcaption { margin-top: 6px; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; color: var(--muted); }
+.body-base { fill: #1d2119; stroke: #303629; stroke-width: 1.5; }
+.m { fill: #2a2f25; stroke: #3a4132; stroke-width: 1; transition: fill .3s, fill-opacity .3s; }
+.m.lv1, .legend i.lv1 { fill: var(--lime); fill-opacity: .28; }
+.m.lv2, .legend i.lv2 { fill: var(--lime); fill-opacity: .5; }
+.m.lv3, .legend i.lv3 { fill: var(--lime); fill-opacity: .75; }
+.m.lv4, .legend i.lv4 { fill: var(--lime); fill-opacity: 1; }
+.m.lv1, .m.lv2, .m.lv3, .m.lv4 { stroke: var(--lime-dark); }
+.m.fresh { stroke: #fff; stroke-width: 2; animation: glow 1.2s ease-in-out 3; }
+@keyframes glow { 50% { fill-opacity: 1; } }
+.legend { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0 14px; font-size: 11px; color: var(--muted); }
+.legend i { width: 22px; height: 8px; border-radius: 4px; background: #2a2f25; }
+.legend i.lv1 { background: #c3f36b47; } .legend i.lv2 { background: #c3f36b80; }
+.legend i.lv3 { background: #c3f36bbf; } .legend i.lv4 { background: var(--lime); }
+.muscle-list { display: grid; gap: 10px; }
+.muscle-row { display: grid; grid-template-columns: 92px 1fr 118px; align-items: center; gap: 10px; font-size: 13px; }
+.muscle-row b { font-weight: 700; }
+.muscle-bar { height: 6px; background: #343a30; border-radius: 6px; overflow: hidden; }
+.muscle-bar i { display: block; height: 100%; background: var(--lime); border-radius: 6px; transition: width .4s var(--ease); }
+.muscle-row small { color: var(--muted); font-size: 11px; text-align: right; }
+.levelup { background: var(--lime-soft); border: 1px solid #52653a; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
+.levelup strong { color: var(--lime); }
+
 @media (hover: hover) {
   .habit-row:hover { border-color: #3d4338; }
   .primary-button:hover { background: #d0f784; }
