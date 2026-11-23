@@ -95,3 +95,20 @@ label{display:block;font-size:10px;color:#c0cbbf;font-weight:700;margin:15px 0 7
 @media(min-width:600px){body{padding:20px 0}.app-shell{border:1px solid var(--line);border-radius:30px;min-height:calc(100vh - 40px);padding-bottom:110px;background:rgba(9,13,11,.65)}.bottom-nav{bottom:20px;border:1px solid var(--line);border-radius:0 0 29px 29px}.topbar{padding:0 4px}}
 @media(max-width:360px){.app-shell{padding-left:16px;padding-right:16px}.hero-heading{align-items:flex-start}.streak-badge{width:68px;height:68px}.habit-tag{font-size:6px;padding:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Muscle progress */
+.muscle-map-card{position:relative;overflow:hidden;background:#f5f5f2;border:1px solid var(--line);border-radius:20px;padding:8px;margin:4px 0 17px;min-height:170px}
+.muscle-map-image{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:13px}
+.muscle-map-caption{position:absolute;left:16px;bottom:13px;background:rgba(10,15,12,.86);color:#d9f5bb;border:1px solid rgba(200,255,112,.25);border-radius:8px;padding:6px 9px;font-size:7px;font-weight:800;letter-spacing:1px}
+.muscle-map-fallback{display:none;min-height:170px;color:#20251e;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:20px}
+.muscle-map-fallback strong{font:700 18px 'Space Grotesk';letter-spacing:1px}.muscle-map-fallback span{font:500 11px 'DM Sans';max-width:240px;line-height:1.5;color:#596256}
+.muscle-map-card.image-missing .muscle-map-fallback{display:flex}
+.muscle-map-card.image-missing .muscle-map-caption{display:none}
+.muscle-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:27px}
+.muscle-group-card{min-width:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,#18221b,#111713);color:var(--text);transition:transform .15s,border-color .2s}
+.muscle-group-card:active{transform:scale(.98);border-color:var(--line-strong)}
+.muscle-card-icon{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:rgba(200,255,112,.1);color:var(--lime);font-size:14px}
+.muscle-group-card strong{font:600 13px 'Space Grotesk'}
+.muscle-group-card small{font-size:10px;color:var(--lime);font-weight:700}
+.muscle-group-card em{font-style:normal;font-size:8px;color:var(--muted);margin-top:2px}
+@media(min-width:420px){.muscle-group-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
