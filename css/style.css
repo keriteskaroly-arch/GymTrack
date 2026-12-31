@@ -115,3 +115,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #workoutsPage .stat+.stat,#habitsPage .stat+.stat{border-color:rgba(10,10,10,.2)}
 #workoutsPage .stat span,#habitsPage .stat span{color:var(--ink)}
 #completedCount{margin-bottom:10px}
+
+/* Five tabs, exercises, timer, calendar, coach */
+.wide{width:100%;margin-top:10px;min-height:46px}
+.timer{display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 12px;margin-top:12px}
+.timer span{margin-right:auto;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.timer button{min-height:40px;padding:0 12px;border:0;border-radius:20px;background:var(--wash);font-weight:600}
+.exercise-box{margin-top:16px}.box-title{font-size:14px;font-weight:600}
+.exercise-row{display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.exercise-row .ex-name{grid-column:1/4}.exercise-row label{margin:0;font-size:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:var(--paper);color:var(--ink);border-radius:18px;padding:12px;text-align:center}
+.calendar b{font-size:12px;color:var(--muted)}.calendar span{padding:7px 0;border-radius:10px;font-size:14px}
+.calendar .part{background:#eaffa8}.calendar .full{background:var(--lime);font-weight:700}.calendar .now{box-shadow:inset 0 0 0 2px var(--ink)}
+.habit-list .habit-card{padding:10px 0;border-bottom:1px solid var(--line)}.habit-card:last-child{border:0}
+.habit-top{display:flex;align-items:center;gap:8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
+.day{min-height:40px;border:0;border-radius:10px;background:var(--wash);color:var(--ink);padding:0}
+.day.on{background:var(--lime);font-weight:700}
+.tip{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;margin-top:12px}
+.tip:first-child{background:var(--lime)}.tip:first-child .primary-button{background:var(--ink);color:var(--lime)}
+.weeks{display:flex;align-items:flex-end;gap:8px;text-align:center}
+.weeks div{flex:1}.weeks strong{display:block}.weeks i{display:block;background:var(--lime);border-radius:6px;margin:4px 0}.weeks span{font-size:12px;color:#b9bdb2}
+.nav-item{min-width:0}
+#coachPage>.hint{color:#b9bdb2}
+/* Bigger middle button (Coach) */
+.nav-item[data-page="coach"] .ic{width:56px;height:56px;margin-top:-22px;padding:14px;border-radius:50%;background:var(--lime);color:var(--ink);box-shadow:0 0 0 5px var(--ink)}
+.nav-item[data-page="coach"].active .ic{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--paper)}
+.bottom-nav{align-items:flex-end}
