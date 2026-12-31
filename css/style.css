@@ -132,13 +132,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
 .day{min-height:40px;border:0;border-radius:10px;background:var(--wash);color:var(--ink);padding:0}
 .day.on{background:var(--lime);font-weight:700}
-.tip{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;margin-top:12px}
-.tip:first-child{background:var(--lime)}.tip:first-child .primary-button{background:var(--ink);color:var(--lime)}
 .weeks{display:flex;align-items:flex-end;gap:8px;text-align:center}
 .weeks div{flex:1}.weeks strong{display:block}.weeks i{display:block;background:var(--lime);border-radius:6px;margin:4px 0}.weeks span{font-size:12px;color:#b9bdb2}
 .nav-item{min-width:0}
-#coachPage>.hint{color:#b9bdb2}
 /* Bigger middle button (Coach) */
 .nav-item[data-page="coach"] .ic{width:56px;height:56px;margin-top:-22px;padding:14px;border-radius:50%;background:var(--lime);color:var(--ink);box-shadow:0 0 0 5px var(--ink)}
 .nav-item[data-page="coach"].active .ic{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--paper)}
 .bottom-nav{align-items:flex-end}
+
+/* Coach chat */
+.key-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px}
+.key-card a{color:inherit;font-weight:700}
+.key-card input,.chat-form input{min-height:50px;border:0;border-radius:14px;background:var(--wash);color:var(--ink);padding:0 14px;font-size:16px;min-width:0}
+.chat-tools{display:flex;justify-content:flex-end;gap:8px}
+.chat-log{display:flex;flex-direction:column;gap:10px;margin:14px 0;padding-bottom:70px}
+.bubble{max-width:85%;padding:12px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);color:var(--ink);align-self:flex-start}
+.bubble.user{align-self:flex-end;background:var(--lime)}
+.bubble.error{border:2px solid var(--lime);background:transparent;color:var(--paper)}
+.suggestions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:-60px;padding-bottom:80px}
+.suggestions button{border:1px solid var(--lime);background:none;color:var(--paper);border-radius:20px;padding:10px 14px}
+.chat-form{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);bottom:calc(88px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:0 20px}
+.chat-form input{flex:1;background:var(--paper)}
+.chat-form button{border:0;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;padding:0 18px}

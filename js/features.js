@@ -73,23 +73,6 @@ function renderHabitHistory() {
   $("calendar").innerHTML = cells;
 }
 
-// Coach: simple rules over the logs
-function renderCoach() {
-  const all = workoutsByDate(), counts = muscleCounts();
-  const splits = ["Push", "Pull", "Legs"];
-  const lastTrained = type => all.find(w => TYPE_MUSCLES[type].some(m => (w.muscles || []).includes(m)))?.createdAt || 0;
-  const next = [...splits].sort((a, b) => lastTrained(a) - lastTrained(b))[0];
-  const missed = MUSCLES.filter(m => !counts[m]);
-  const week = all.filter(w => w.date >= dateOffset(-6)).length;
-  const weakest = [...data.habits].sort((a, b) => a.logs.filter(d => d >= dateOffset(-6)).length - b.logs.filter(d => d >= dateOffset(-6)).length)[0];
-  const tip = (title, text, extra = "") => `<div class="tip"><h2>${title}</h2><p>${text}</p>${extra}</div>`;
-  $("coachTips").innerHTML =
-    tip(`Train next: ${next}`, lastTrained(next) ? `It's the one you've left longest, last done ${shortDate(all.find(w => w.createdAt === lastTrained(next)).date)}.` : "You haven't logged it yet.", `<button class="primary-button full-button" data-start="${next}">Start ${next} workout</button>`) +
-    tip(`${week} workout${week === 1 ? "" : "s"} in 7 days`, week >= 5 ? "That's a lot. Plan a rest day if you feel worn down." : week >= 3 ? "A steady week. Keep the same rhythm." : "Try to fit in another session.") +
-    tip("Not trained this week", missed.length ? missed.join(", ") : "Every muscle group got some work.") +
-    (weakest ? tip("Habit to focus on", `${escapeHTML(weakest.name)}: ${weakest.logs.filter(d => d >= dateOffset(-6)).length} of the last 7 days.`) : "");
-}
-
 // Progress
 function renderRecords() {
   const best = {};
@@ -119,7 +102,7 @@ function renderHistory() {
 }
 
 const baseRender = render;
-render = function () { baseRender(); renderHabitHistory(); renderCoach(); renderRecords(); renderHistory(); };
+render = function () { baseRender(); renderHabitHistory(); renderRecords(); renderHistory(); };
 
 document.addEventListener("click", e => {
   const t = e.target.closest("button");
@@ -127,7 +110,6 @@ document.addEventListener("click", e => {
   if (t.id === "addExercise") addExerciseRow();
   else if (t.hasAttribute("data-remove-ex")) t.parentElement.remove();
   else if (t.dataset.rest) startRest(Number(t.dataset.rest));
-  else if (t.dataset.start) openWorkout(t.dataset.start);
   else if (t.id === "repeatLast") { const last = workoutsByDate()[0]; openWorkout(last.type, last); }
   else if (t.dataset.day) {
     const h = data.habits.find(x => x.id === t.dataset.habit);
