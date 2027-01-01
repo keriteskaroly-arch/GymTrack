@@ -1,35 +1,42 @@
 # GymTrack
 
-A mobile-first, dark premium gym and habit tracker PWA.
+A mobile-first gym and habit tracker PWA. Plain HTML, CSS and JavaScript, no build step or server.
 
 ## Features
-- Daily habit checklist with custom habits and categories
-- Habit completion history and current streak
-- Workout logging with type, duration and notes
-- Weekly workout summary
-- Weekly habit chart and activity history
-- Local persistence using browser storage
-- Installable PWA with an offline app shell
+- Habits: daily checklist, streaks, month calendar
+- Workouts: exercises with sets, reps and weight, rest timer, repeat last
+- Progress: muscle diagram, personal records, weekly charts
+- Coach: AI chat using your own Google Gemini API key
+- Installable, works offline (except Coach)
 
 ## Run locally
-Serve this directory using any static web server. For example:
-
 ```bash
 npx serve .
 ```
+Open the local URL. Installing and offline use need HTTPS or localhost.
 
-Open the local URL in a modern browser. Service workers and PWA installation require HTTPS or localhost.
+## Test
+Needs Node.js 18 or newer.
+```bash
+node --test
+```
 
 ## Deploy
-This repository is private. For a straightforward deployment, connect it to Cloudflare Pages and use:
-- Framework preset: None
-- Build command: (leave empty)
-- Build output directory: /
+Any static host works. On Cloudflare Pages: framework preset None, no build command, output directory `/`.
 
-GitHub Pages on a GitHub Free account requires a public repository. Publishing a Pages site makes it publicly accessible, so do not change this repository's visibility unless you intentionally want that.
+## Coach setup
+Create a key in Google AI Studio and paste it in the Coach tab. Never commit it. In the EEA, UK or Switzerland the key needs billing turned on. Adults (18+) only.
 
 ## Data
-MVP data is stored on this device/browser using localStorage. It does not sync between devices yet. Clearing browser site data can remove locally stored records.
+Everything is stored in your browser (localStorage) and does not sync. Clearing site data removes it. Coach sends your messages and a summary of workouts and habits to Google.
 
-## Stack
-HTML, CSS and vanilla JavaScript. No build step or external runtime dependencies.
+## Files
+- `index.html`, `css/style.css`: screens and styling
+- `js/app.js`: data, habits, workouts
+- `js/features.js`: exercises, timer, calendar, records
+- `js/coach.js`: AI chat
+- `js/body-map.js`: muscle diagram
+- `service-worker.js`: offline cache (bump the version after changes)
+
+## License
+MIT, see [LICENSE](LICENSE). Fonts and icons keep their own licenses in `assets/`.
