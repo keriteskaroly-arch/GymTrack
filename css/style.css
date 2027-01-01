@@ -165,3 +165,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 button{transition:transform .1s ease-out}
 button:active{transform:scale(.96)}
 .chat-form button:active{transform:scale(.94)}
+.ex-info{grid-column:1/-1;display:flex;gap:12px;justify-content:space-between;font-size:14px;color:var(--muted)}
+.ex-info a{color:var(--ink);font-weight:700;margin-left:auto;padding:6px 0}
+
+/* Smooth body diagram */
+.body-base{fill:#1d1e1b}
+.muscle{stroke:#1d1e1b;stroke-width:1}
+.body-card .body-svg{max-height:420px}
+#bodyMap .muscle:not(.l0){animation:fade .7s ease-out}

@@ -3,12 +3,63 @@ const workoutsByDate = () => [...data.workouts].sort((a, b) => b.createdAt - a.c
 const shortDate = (d) =>
   new Date(d + "T12:00:00").toLocaleDateString("en", { month: "short", day: "numeric" });
 
+// Exercise suggestions, last numbers and a one-rep-max estimate
+const COMMON_EXERCISES = [
+  "Bench press",
+  "Squat",
+  "Deadlift",
+  "Overhead press",
+  "Barbell row",
+  "Pull-up",
+  "Lat pulldown",
+  "Biceps curl",
+  "Triceps pushdown",
+  "Leg press",
+  "Romanian deadlift",
+  "Hip thrust",
+  "Calf raise",
+  "Lateral raise",
+  "Plank",
+];
+const lastExercise = (name) => {
+  for (const w of workoutsByDate())
+    for (const x of w.exercises || []) if (x.name.toLowerCase() === name.toLowerCase()) return x;
+};
+// Epley formula, only meaningful for low rep counts
+const oneRepMax = (x) => (x.reps > 1 && x.reps <= 12 ? Math.round(x.kg * (1 + x.reps / 30)) : 0);
+const volumeOf = (w) => (w.exercises || []).reduce((sum, x) => sum + x.sets * x.reps * x.kg, 0);
+
+function showExerciseInfo(row) {
+  const name = row.querySelector(".ex-name").value.trim();
+  const info = row.querySelector(".ex-info");
+  info.innerHTML = "";
+  if (!name) return;
+  const last = lastExercise(name);
+  if (last)
+    for (const k of ["sets", "reps", "kg"]) {
+      const input = row.querySelector(".ex-" + k);
+      if (!input.value && last[k]) input.value = last[k];
+    }
+  const video = "https://www.youtube.com/results?search_query=" + encodeURIComponent(name + " proper form");
+  info.innerHTML =
+    (last ? `<span>Last: ${last.sets}×${last.reps}, ${last.kg} kg</span>` : "") +
+    `<a href="${video}" target="_blank" rel="noopener">Form videos</a>`;
+}
+
+function fillExerciseList() {
+  const names = new Set([
+    ...data.workouts.flatMap((w) => (w.exercises || []).map((x) => x.name)),
+    ...COMMON_EXERCISES,
+  ]);
+  $("exerciseList").innerHTML = [...names].map((n) => `<option value="${escapeHTML(n)}"></option>`).join("");
+}
+
 // Exercises in the workout form
 function addExerciseRow(x = {}) {
   const row = document.createElement("div");
   row.className = "exercise-row";
   row.innerHTML =
-    `<input class="ex-name" placeholder="Exercise" aria-label="Exercise name" maxlength="40" value="${escapeHTML(x.name || "")}"><button type="button" class="delete-habit" data-remove-ex aria-label="Remove exercise">×</button>` +
+    `<input class="ex-name" list="exerciseList" placeholder="Exercise" aria-label="Exercise name" maxlength="40" value="${escapeHTML(x.name || "")}"><button type="button" class="delete-habit" data-remove-ex aria-label="Remove exercise">×</button>` +
     [
       ["sets", "Sets"],
       ["reps", "Reps"],
@@ -18,8 +69,11 @@ function addExerciseRow(x = {}) {
         ([k, label]) =>
           `<label>${label}<input class="ex-${k}" type="number" inputmode="decimal" min="0" step="${k === "kg" ? "0.5" : "1"}" value="${x[k] || ""}"></label>`,
       )
-      .join("");
+      .join("") +
+    `<div class="ex-info"></div>`;
   $("exerciseRows").append(row);
+  row.querySelector(".ex-name").addEventListener("change", () => showExerciseInfo(row));
+  showExerciseInfo(row);
 }
 function readExercises() {
   return [...document.querySelectorAll(".exercise-row")]
@@ -114,7 +168,7 @@ function renderRecords() {
     ? rows
         .map(
           (x) =>
-            `<div class="activity-row"><div><strong>${escapeHTML(x.name)}</strong><div class="workout-sub">${shortDate(x.date)}</div></div><span>${x.kg} kg${x.reps ? " × " + x.reps : ""}</span></div>`,
+            `<div class="activity-row"><div><strong>${escapeHTML(x.name)}</strong><div class="workout-sub">${shortDate(x.date)}</div></div><span>${x.kg} kg${x.reps ? " × " + x.reps : ""}${oneRepMax(x) ? `<br>est. max ${oneRepMax(x)} kg` : ""}</span></div>`,
         )
         .join("")
     : `<div class="empty-state"><strong>No records yet</strong>Add exercises with a weight when you log a workout.</div>`;
@@ -144,7 +198,7 @@ function renderHistory() {
     $("workoutList").innerHTML = all
       .map(
         (w) =>
-          `<div class="workout-row"><div class="workout-main"><div class="workout-title">${escapeHTML(w.name)}</div><div class="workout-sub">${shortDate(w.date)}, ${escapeHTML(w.type)}${w.duration ? ", " + w.duration + " min" : ""}</div>${(w.exercises || []).map((x) => `<div class="workout-sub">${escapeHTML(x.name)} ${x.sets || "-"}×${x.reps || "-"}${x.kg ? ", " + x.kg + " kg" : ""}</div>`).join("")}${w.note ? `<div class="workout-sub">${escapeHTML(w.note)}</div>` : ""}</div><button class="delete-habit" data-delete-workout="${w.id}" aria-label="Delete workout">×</button></div>`,
+          `<div class="workout-row"><div class="workout-main"><div class="workout-title">${escapeHTML(w.name)}</div><div class="workout-sub">${shortDate(w.date)}, ${escapeHTML(w.type)}${w.duration ? ", " + w.duration + " min" : ""}${volumeOf(w) ? ", " + volumeOf(w).toLocaleString("en") + " kg lifted" : ""}</div>${(w.exercises || []).map((x) => `<div class="workout-sub">${escapeHTML(x.name)} ${x.sets || "-"}×${x.reps || "-"}${x.kg ? ", " + x.kg + " kg" : ""}</div>`).join("")}${w.note ? `<div class="workout-sub">${escapeHTML(w.note)}</div>` : ""}</div><button class="delete-habit" data-delete-workout="${w.id}" aria-label="Delete workout">×</button></div>`,
       )
       .join("");
   $("repeatLast").hidden = !all.length;
@@ -157,6 +211,7 @@ render = function () {
   renderHabitHistory();
   renderRecords();
   renderHistory();
+  fillExerciseList();
 };
 
 document.addEventListener("click", (e) => {
