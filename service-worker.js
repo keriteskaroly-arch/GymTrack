@@ -1,14 +1,18 @@
-const CACHE_NAME = "gymtrack-shell-v13";
+const CACHE_NAME = "gymtrack-shell-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./css/style.css",
   "./js/body-map.js",
+  "./js/icons.js",
+  "./js/store.js",
   "./js/app.js",
-  "./js/features.js",
+  "./js/workouts.js",
+  "./js/progress.js",
   "./js/coach.js",
   "./manifest.json",
   "./assets/icon.svg",
+  "./assets/apple-touch-icon.png",
   "./assets/fonts/barlow-latin-400-normal.woff2",
   "./assets/fonts/barlow-latin-ext-400-normal.woff2",
   "./assets/fonts/barlow-latin-600-normal.woff2",

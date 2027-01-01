@@ -1,397 +1,361 @@
-const STORAGE_KEY = "gymtrack-data-v1";
-const todayKey = () => new Date().toLocaleDateString("en-CA");
-const dateOffset = (days) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toLocaleDateString("en-CA");
-};
-const defaultData = () => ({
-  habits: [
-    {
-      id: "h1",
-      name: "Complete today's workout",
-      category: "Training",
-      target: "Follow your training plan",
-      logs: [],
-    },
-    {
-      id: "h2",
-      name: "Hit my protein goal",
-      category: "Nutrition",
-      target: "Include protein in every main meal",
-      logs: [],
-    },
-    {
-      id: "h3",
-      name: "Drink enough water",
-      category: "Recovery",
-      target: "Stay hydrated throughout the day",
-      logs: [],
-    },
-    {
-      id: "h4",
-      name: "Get quality sleep",
-      category: "Recovery",
-      target: "Keep a consistent sleep routine",
-      logs: [],
-    },
-    { id: "h5", name: "Stretch & mobility", category: "Recovery", target: "10 minutes", logs: [] },
-  ],
-  workouts: [],
-  muscleLogs: [],
-});
-function loadData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultData();
-    const parsed = JSON.parse(raw);
-    return {
-      habits: Array.isArray(parsed.habits) ? parsed.habits : defaultData().habits,
-      workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
-      muscleLogs: Array.isArray(parsed.muscleLogs) ? parsed.muscleLogs : [],
-    };
-  } catch {
-    return defaultData();
-  }
-}
-let data = loadData();
-function save() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    toast("Storage is full — export your data soon.");
-  }
-}
-const CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+// Shell, Today, Habits and Settings.
 const $ = (id) => document.getElementById(id);
-const escapeHTML = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
-  );
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const shortDate = (key) => parseDay(key).toLocaleDateString("en", { month: "short", day: "numeric" });
+const longDate = (key) => parseDay(key).toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" });
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const PAGES = ["today", "workouts", "habits", "progress", "coach"];
+const actions = {}; // data-act="name" on any element runs actions[name](element)
+const renderers = {};
+
+let tab = localStorage.getItem("gymtrack-tab");
+if (!PAGES.includes(tab)) tab = "today";
+let selectedDay = todayKey();
+let calendarMonth = todayKey().slice(0, 7);
+
 function toast(message) {
   const el = $("toast");
+  // A modal dialog covers the page, so the message has to live inside it.
+  ($("sheet").open ? $("sheet") : document.body).append(el);
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove("show"), 2100);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 2400);
 }
-function isDone(h, day = todayKey()) {
-  return h.logs.includes(day);
+function showBanner() {
+  $("banner").hidden = !storageProblem;
+  $("banner").textContent = storageProblem;
 }
-function doneToday() {
-  return data.habits.filter((h) => isDone(h)).length;
+function openSheet(title, body) {
+  const sheet = $("sheet");
+  $("sheetTitle").textContent = title;
+  $("sheetBody").innerHTML = body;
+  if (!sheet.open) sheet.showModal();
 }
-function streak() {
+const closeSheet = () => $("sheet").open && $("sheet").close();
+const empty = (title, text) => `<div class="empty"><strong>${title}</strong><span>${text}</span></div>`;
+
+function render() {
+  renderers[tab]();
+  showBanner();
+}
+function showPage(name) {
+  tab = name;
+  writeStore("gymtrack-tab", name);
+  for (const p of PAGES) {
+    $(p + "Page").classList.toggle("active", p === name);
+    const button = $("nav-" + p);
+    button.classList.toggle("active", p === name);
+    button.setAttribute("aria-current", p === name ? "page" : "false");
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ---- habit maths ----
+const isScheduled = (h, key) => !h.days?.length || h.days.includes(weekday(key));
+const isDone = (h, key = todayKey()) => h.logs.includes(key);
+const activeHabits = () => data.habits.filter((h) => !h.archived);
+const dueOn = (key) => activeHabits().filter((h) => (isScheduled(h, key) && h.created <= key) || isDone(h, key));
+
+// Scheduled days done in a row. Rest days and a still-open today do not break it.
+function habitStreak(h, today = todayKey()) {
+  const first = [h.created, ...h.logs].sort()[0];
   let n = 0;
-  for (let i = 0; i < 366; i++) {
-    const day = dateOffset(-i);
-    if (data.habits.some((h) => h.logs.includes(day))) n++;
-    else if (i > 0) break;
+  for (let key = today; key >= first; key = addDays(key, -1)) {
+    if (isDone(h, key)) n++;
+    else if (isScheduled(h, key) && key !== today) break;
   }
   return n;
 }
-function weekDays() {
-  const now = new Date();
-  const day = (now.getDay() + 6) % 7;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - day);
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    return d.toLocaleDateString("en-CA");
-  });
+// Days in a row with at least one habit done; days with nothing scheduled are skipped.
+function currentStreak(today = todayKey()) {
+  const all = data.habits.flatMap((h) => h.logs).sort();
+  if (!all.length) return 0;
+  let n = 0;
+  for (let key = today; key >= all[0]; key = addDays(key, -1)) {
+    if (data.habits.some((h) => isDone(h, key))) n++;
+    else if (key !== today && activeHabits().some((h) => isScheduled(h, key))) break;
+  }
+  return n;
 }
-function workoutsThisWeek() {
-  const days = weekDays();
-  return data.workouts.filter((w) => days.includes(w.date));
+function completion(from, to) {
+  let due = 0,
+    done = 0;
+  for (const h of activeHabits()) {
+    const start = [h.created, ...h.logs].sort()[0];
+    for (let key = start > from ? start : from; key <= to; key = addDays(key, 1)) {
+      if (!isScheduled(h, key)) continue;
+      due++;
+      if (isDone(h, key)) done++;
+    }
+  }
+  return { due, done, rate: due ? Math.round((done / due) * 100) : null };
 }
-function renderHabits() {
-  const row = (h) =>
-    `<div class="habit-row ${isDone(h) ? "done" : ""}"><button class="check-button" data-toggle="${h.id}" aria-label="${isDone(h) ? "Mark incomplete" : "Mark complete"}">${isDone(h) ? CHECK : ""}</button><div class="habit-info"><div class="habit-name">${escapeHTML(h.name)}</div><div class="habit-meta">${escapeHTML(h.target || h.category)}</div></div></div>`;
-  $("homeHabits").innerHTML = data.habits.length
-    ? data.habits.slice(0, 4).map(row).join("")
-    : `<div class="empty-state"><strong>No habits yet</strong>Add a habit to start building your routine.</div>`;
-  $("allHabits").innerHTML = data.habits.length
-    ? data.habits
-        .map(
-          (h) =>
-            `<div class="habit-row ${isDone(h) ? "done" : ""}"><button class="check-button" data-toggle="${h.id}" aria-label="Toggle habit">${isDone(h) ? CHECK : ""}</button><div class="habit-info"><div class="habit-name">${escapeHTML(h.name)}</div><div class="habit-meta">${escapeHTML(h.target || h.category)} · done ${h.logs.length}×</div></div><button class="delete-habit" data-delete="${h.id}" aria-label="Delete habit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button></div>`,
-        )
-        .join("")
-    : `<div class="empty-state"><strong>Your routine starts here</strong>Add your first habit above.</div>`;
-  const total = data.habits.length,
-    done = doneToday(),
-    pct = total ? Math.round((done / total) * 100) : 0;
-  $("dailyBar").style.width = pct + "%";
-  $("completedCount").textContent = `${done} of ${total} habits completed`;
-  $("habitDone").textContent = `${done}/${total}`;
-  $("streakCount").textContent = streak();
-  $("habitStreak").textContent = streak();
+const weekStart = (key = todayKey()) => addDays(key, -weekday(key));
+const workoutsBetween = (from, to) => data.workouts.filter((w) => w.date >= from && w.date <= to);
+
+// ---- habit rows ----
+const habitIcon = (h) =>
+  /water|víz/i.test(h.name) ? "droplet" : /sleep|alv/i.test(h.name) ? "bed" : { Training: "dumbbell", Recovery: "heart-pulse", Nutrition: "apple", Mindset: "brain" }[h.category] || "target";
+function habitRow(h, key) {
+  const done = isDone(h, key);
+  return `<button class="habit-row ${done ? "done" : ""}" data-act="toggleHabit" data-id="${esc(h.id)}" data-day="${key}" aria-pressed="${done}">
+    <span class="row-icon">${icon(habitIcon(h))}</span><span class="row-main"><b>${esc(h.name)}</b><small>${esc(h.target || h.category)}</small></span><span class="tick">${icon("check")}</span></button>`;
 }
-function renderWorkouts() {
-  const ws = workoutsThisWeek();
-  $("workoutWeekCount").textContent = ws.length;
-  $("workoutTotal").textContent = data.workouts.length;
-  $("progressWorkouts").textContent = ws.length;
-  $("workoutList").innerHTML = data.workouts.length
-    ? [...data.workouts]
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .map(
-          (w) =>
-            `<div class="workout-row"><div class="workout-main"><div class="workout-title">${escapeHTML(w.name)}</div><div class="workout-sub">${escapeHTML(w.type)} · ${w.duration ? w.duration + " min · " : ""}${escapeHTML(w.note || "Workout logged")}</div></div><div class="workout-date">${new Date(w.date + "T12:00:00").toLocaleDateString("en", { month: "short", day: "numeric" })}</div></div>`,
-        )
-        .join("")
-    : `<div class="empty-state"><strong>No workouts logged yet</strong>Your sessions will show up here. Start with your next workout.</div>`;
-  const days = weekDays(),
-    labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  $("weekSummary").innerHTML = `<div class="week-mini">${days
-    .map((d, i) => {
-      const hit = data.workouts.some((w) => w.date === d);
-      return `<div class="week-mini-day ${d === todayKey() ? "today" : ""}"><span>${labels[i]}</span><span class="week-dot ${hit ? "hit" : ""}">${hit ? CHECK : Number(d.slice(8))}</span></div>`;
-    })
-    .join("")}</div>`;
-}
-const TYPE_MUSCLES = {
-  Push: ["Chest", "Shoulders", "Triceps"],
-  Pull: ["Back", "Biceps", "Traps"],
-  Legs: ["Quadriceps", "Hamstrings", "Glutes", "Calves", "Adductors"],
-  "Upper body": ["Chest", "Shoulders", "Back", "Biceps", "Triceps", "Traps"],
-  "Lower body": ["Quadriceps", "Hamstrings", "Glutes", "Calves", "Adductors"],
-  "Full body": MUSCLES,
+actions.toggleHabit = (el) => {
+  const h = data.habits.find((x) => x.id === el.dataset.id);
+  const key = el.dataset.day;
+  if (!h || key > todayKey()) return toast("You can't complete a habit in the future.");
+  const done = !isDone(h, key);
+  h.logs = done ? [...h.logs, key] : h.logs.filter((d) => d !== key);
+  if (!save()) return render();
+  render();
+  if (done) {
+    const due = dueOn(key);
+    toast(due.every((x) => isDone(x, key)) ? "All habits done. Nice work." : `Done: ${h.name}`);
+    navigator.vibrate?.(30);
+  }
 };
-let picked = new Set();
-function muscleCounts() {
-  const from = dateOffset(-6),
-    counts = {};
-  data.workouts
-    .filter((w) => w.date >= from && w.date <= todayKey())
-    .forEach((w) => (w.muscles || []).forEach((m) => (counts[m] = (counts[m] || 0) + 1)));
-  return counts;
-}
-function renderBodyMap() {
-  const c = muscleCounts();
-  $("bodyMap").innerHTML = bodySVG((m) => Math.min(3, c[m] || 0));
-}
-function renderPicker() {
-  $("muscleChips").innerHTML = MUSCLES.map(
-    (m) =>
-      `<button type="button" class="chip" data-chip="${m}" aria-pressed="${picked.has(m)}">${m}</button>`,
-  ).join("");
-  $("bodyPreview").innerHTML = bodySVG((m) => (picked.has(m) ? 2 : 0));
-}
-function resetPicker() {
-  picked = new Set(TYPE_MUSCLES[$("workoutType").value] || []);
-  renderPicker();
-}
-$("workoutType").addEventListener("change", resetPicker);
-$("muscleChips").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-chip]");
-  if (!b) return;
-  const m = b.dataset.chip;
-  picked.has(m) ? picked.delete(m) : picked.add(m);
-  renderPicker();
-  $("muscleChips").querySelector(`[data-chip="${m}"]`).focus();
-});
-function renderMuscleProgress() {
-  const groups = MUSCLES;
-  const grid = $("muscleGroupGrid"),
-    history = $("muscleHistory");
-  if (!grid || !history) return;
-  grid.innerHTML = groups
-    .map((g) => {
-      const entries = data.muscleLogs.filter((x) => x.group === g).sort((a, b) => b.createdAt - a.createdAt),
-        last = entries[0];
-      return `<button class="muscle-group-card" data-muscle-prefill="${g}"><strong>${g}</strong><small>${last ? (last.value ? last.value + (last.metric === "Measurement" ? " cm" : " kg") : "Note saved") : "Add"}</small></button>`;
+
+// ---- Today ----
+const ring = (done, total) => {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${done} of ${total} habits done"><circle cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="${pct} 100" ${pct ? "" : "opacity='0'"}/><text x="60" y="60">${total ? pct + "%" : "–"}</text><text class="small" x="60" y="82">Habits</text></svg>`;
+};
+renderers.today = () => {
+  const today = todayKey(),
+    hour = new Date().getHours(),
+    greeting = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const strip = [0, 1, 2, 3, 4, 5, 6]
+    .map((i) => {
+      const key = addDays(weekStart(), i);
+      const trained = data.workouts.some((w) => w.date === key);
+      return `<button class="day ${key === selectedDay ? "selected" : ""}" data-act="pickDay" data-day="${key}" aria-pressed="${key === selectedDay}" aria-label="${longDate(key)}${trained ? ", workout logged" : ""}"><span>${DAY_NAMES[i]}</span><b>${Number(key.slice(8))}</b><i class="${trained ? "hit" : ""}"></i></button>`;
     })
     .join("");
-  history.innerHTML = data.muscleLogs.length
-    ? [...data.muscleLogs]
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, 12)
-        .map(
-          (x) =>
-            `<div class="activity-row"><div><strong>${escapeHTML(x.group)} · ${escapeHTML(x.metric)}</strong><div class="workout-sub">${escapeHTML(x.note || "Progress entry")}</div></div><span>${x.value ? escapeHTML(x.value) + (x.metric === "Measurement" ? " cm" : " kg") + " · " : ""}${new Date(x.date + "T12:00:00").toLocaleDateString("en", { month: "short", day: "numeric" })}</span></div>`,
-        )
-        .join("")
-    : `<div class="empty-state"><strong>Your muscle journal starts here</strong>Add a measurement, strength milestone or progress note.</div>`;
-}
-function renderProgress() {
-  const days = weekDays(),
-    counts = days.map((d) => data.habits.reduce((sum, h) => sum + (h.logs.includes(d) ? 1 : 0), 0)),
-    max = Math.max(1, ...counts);
-  $("weeklyHabitCount").textContent = counts.reduce((a, b) => a + b, 0);
-  $("weekBars").innerHTML = counts
-    .map((n) => `<div class="bar-column"><i style="height:${Math.max(4, (n / max) * 100)}%"></i></div>`)
-    .join("");
-  const possible = data.habits.length * 7,
-    rate = possible ? Math.round((counts.reduce((a, b) => a + b, 0) / possible) * 100) : 0;
-  $("habitRate").textContent = rate + "%";
-  $("activityList").innerHTML = days
-    .map(
-      (d, i) =>
-        `<div class="activity-row"><strong>${new Date(d + "T12:00:00").toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" })}</strong><span>${counts[i]} habit checks · ${data.workouts.filter((w) => w.date === d).length} workouts</span></div>`,
-    )
-    .reverse()
-    .join("");
-}
-function render() {
-  const date = new Date();
-  $("todayLabel").textContent = date.toLocaleDateString("en", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-  renderHabits();
-  renderWorkouts();
-  renderProgress();
-  renderMuscleProgress();
-  renderBodyMap();
-}
-function showPage(name) {
-  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === name + "Page"));
-  document
-    .querySelectorAll(".nav-item")
-    .forEach((b) => b.classList.toggle("active", b.dataset.page === name));
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-document
-  .querySelectorAll(".nav-item")
-  .forEach((b) => b.addEventListener("click", () => showPage(b.dataset.page)));
-document
-  .querySelectorAll("[data-go]")
-  .forEach((b) => b.addEventListener("click", () => showPage(b.dataset.go)));
-document.addEventListener("click", (e) => {
-  const toggle = e.target.closest("[data-toggle]");
-  if (toggle) {
-    const h = data.habits.find((x) => x.id === toggle.dataset.toggle);
-    if (!h) return;
-    const day = todayKey();
-    h.logs = h.logs.includes(day) ? h.logs.filter((x) => x !== day) : [...h.logs, day];
-    save();
-    render();
-    return;
-  }
-  const del = e.target.closest("[data-delete]");
-  if (del) {
-    data.habits = data.habits.filter((h) => h.id !== del.dataset.delete);
-    save();
-    render();
-    toast("Habit deleted.");
-  }
-});
-$("openHabitModal").addEventListener("click", () => $("habitModal").showModal());
-$("openWorkoutModal").addEventListener("click", () => {
-  resetPicker();
-  $("exerciseRows").innerHTML = "";
-  $("workoutModal").showModal();
-});
-document.querySelector("[data-open-workout]").addEventListener("click", () => $("openWorkoutModal").click());
-document
-  .querySelectorAll("[data-close]")
-  .forEach((b) => b.addEventListener("click", () => $(b.dataset.close).close()));
-$("habitForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = $("habitName").value.trim();
-  if (!name) return;
-  data.habits.push({
-    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    name,
-    category: $("habitCategory").value,
-    target: $("habitTarget").value.trim(),
-    logs: [],
-  });
-  save();
+  const due = dueOn(selectedDay),
+    done = due.filter((h) => isDone(h, selectedDay)).length;
+  const next = nextPlanned(),
+    last = workoutsByDate()[0],
+    streak = currentStreak(),
+    week = workoutsBetween(weekStart(), addDays(weekStart(), 6)).length;
+  const onDay = data.workouts.filter((w) => w.date === selectedDay);
+  $("todayPage").innerHTML = `
+    <div class="greeting"><div><h1>${greeting}</h1><p>${due.length && done === due.length ? "Habits complete. Well done." : "Here is your day."}</p></div><span class="pill">${icon("calendar")}${shortDate(today)}</span></div>
+    <div class="strip">${strip}</div>
+    <button class="start" data-act="${session ? "resume" : "startMenu"}">${icon("play")}<span>${session ? "Resume workout" : "Start workout"}</span>${icon("chevron-right")}</button>
+    <div class="grid">
+      ${
+        next
+          ? `<button class="card next" data-act="startTemplate" data-id="${esc(next.template.id)}"><span class="label">${icon("dumbbell")}Next workout</span><strong>${esc(next.template.name)}</strong><small>${next.date === today ? "Today" : longDate(next.date).split(",")[0]}, ${plural(next.template.exercises.length, "exercise")}</small></button>`
+          : `<button class="card next" data-act="goWorkouts"><span class="label">${icon("dumbbell")}Next workout</span><strong>Nothing planned</strong><small>Give a template a weekday to plan it.</small></button>`
+      }
+      <div class="card center">${ring(done, due.length)}</div>
+    </div>
+    <section class="card"><div class="card-head"><h2>${selectedDay === today ? "Today's habits" : "Habits, " + shortDate(selectedDay)}</h2><span>${done} / ${due.length}</span></div>
+      ${due.map((h) => habitRow(h, selectedDay)).join("") || empty("No habits on this day", "Rest day, or add one in Habits.")}</section>
+    ${onDay.length && selectedDay !== today ? `<section class="card"><h2>Workouts that day</h2>${onDay.map(workoutRow).join("")}</section>` : ""}
+    <div class="grid even">
+      <div class="card stat">${icon("calendar-check")}<div><strong>${week}</strong><small>Workouts this week</small></div></div>
+      <div class="card stat flame">${icon("flame")}<div><strong>${plural(streak, "day")}</strong><small>Habit streak</small></div></div>
+    </div>
+    ${
+      last
+        ? `<button class="card last" data-act="viewWorkout" data-id="${esc(last.id)}">${icon("chart-column")}<span class="row-main"><small>Last workout, ${shortDate(last.date)}</small><b>${esc(last.name)}</b><small>${[last.duration ? last.duration + " min" : "", plural(setCount(last), "set"), recordsIn(last).length ? plural(recordsIn(last).length, "record") : ""].filter(Boolean).join(", ")}</small></span>${icon("chevron-right")}</button>`
+        : `<div class="card">${empty("No workouts yet", "Your last session will show up here.")}</div>`
+    }`;
+};
+actions.pickDay = (el) => {
+  selectedDay = el.dataset.day;
   render();
-  e.target.reset();
-  $("habitModal").close();
-  toast("Habit added. Let's build consistency.");
-});
-$("workoutForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = $("workoutName").value.trim();
-  if (!name) return;
-  data.workouts.push({
-    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    name,
-    type: $("workoutType").value,
-    muscles: [...picked],
-    exercises: readExercises(),
-    duration: Number($("workoutDuration").value) || 0,
-    note: $("workoutNote").value.trim(),
-    date: todayKey(),
-    createdAt: Date.now(),
-  });
-  save();
+};
+actions.goWorkouts = () => showPage("workouts");
+
+// ---- Habits ----
+renderers.habits = () => {
+  const today = todayKey(),
+    [y, m] = calendarMonth.split("-").map(Number);
+  let cells = DAY_NAMES.map((d) => `<b>${d[0]}</b>`).join("") + "<span></span>".repeat(weekday(calendarMonth + "-01"));
+  for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+    const key = `${calendarMonth}-${String(d).padStart(2, "0")}`;
+    const due = key <= today ? dueOn(key) : [],
+      done = due.filter((h) => isDone(h, key)).length;
+    const level = !done ? "" : done === due.length ? "full" : "part";
+    cells += `<button class="${level} ${key === today ? "now" : ""}" data-act="calendarDay" data-day="${key}" ${key > today ? "disabled" : ""} aria-label="${longDate(key)}: ${done} of ${due.length} done">${d}</button>`;
+  }
+  const row = (h) => {
+    const days = !h.days?.length ? "Every day" : h.days.map((i) => DAY_NAMES[i]).join(", ");
+    return `<div class="habit-item">${habitRow(h, today)}<div class="habit-extra"><span>${icon("flame")}${plural(habitStreak(h), "day")}</span><span>${days}${isScheduled(h, today) ? "" : " (rest today)"}</span><button class="icon-btn" data-act="editHabit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}">${icon("pencil")}</button></div></div>`;
+  };
+  const archived = data.habits.filter((h) => h.archived);
+  $("habitsPage").innerHTML = `
+    <div class="page-head"><h1>Habits</h1><button class="btn" data-act="editHabit">${icon("plus")}New habit</button></div>
+    ${activeHabits().map(row).join("") || empty("No habits yet", "Add one to start your routine.")}
+    <section class="card"><div class="card-head"><button class="icon-btn" data-act="month" data-step="-1" aria-label="Previous month">${icon("chevron-left")}</button><h2>${parseDay(calendarMonth + "-01").toLocaleDateString("en", { month: "long", year: "numeric" })}</h2><button class="icon-btn" data-act="month" data-step="1" aria-label="Next month" ${calendarMonth >= today.slice(0, 7) ? "disabled" : ""}>${icon("chevron-right")}</button></div><div class="calendar">${cells}</div><p class="hint">Lime: every scheduled habit done. Outline: some done. Tap a day to edit it.</p></section>
+    ${archived.length ? `<section class="card"><h2>Archived</h2>${archived.map((h) => `<div class="line"><span>${esc(h.name)}</span><button class="btn" data-act="archiveHabit" data-id="${esc(h.id)}">Restore</button><button class="icon-btn danger" data-act="deleteHabit" data-id="${esc(h.id)}" aria-label="Delete ${esc(h.name)}">${icon("trash-2")}</button></div>`).join("")}</section>` : ""}`;
+};
+actions.month = (el) => {
+  const d = parseDay(calendarMonth + "-15");
+  d.setMonth(d.getMonth() + Number(el.dataset.step));
+  calendarMonth = dayKey(d).slice(0, 7);
   render();
-  e.target.reset();
-  $("workoutModal").close();
-  toast("Workout saved. Great work!");
-});
+};
+function calendarSheet(key) {
+  openSheet(longDate(key), activeHabits().map((h) => habitRow(h, key)).join("") || empty("No habits", "Add a habit first."));
+}
+actions.calendarDay = (el) => calendarSheet(el.dataset.day);
 
-$("openMuscleModal").addEventListener("click", () => $("muscleModal").showModal());
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-muscle-prefill]");
-  if (b) {
-    $("muscleGroup").value = b.dataset.musclePrefill;
-    $("muscleModal").showModal();
-  }
-});
-$("muscleForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const metric = $("muscleMetric").value,
-    value = $("muscleValue").value.trim(),
-    note = $("muscleNote").value.trim();
-  if (!value && !note) {
-    toast("Add a value or a note first.");
-    return;
-  }
-  data.muscleLogs.push({
-    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    group: $("muscleGroup").value,
-    metric,
-    value,
-    note,
-    date: todayKey(),
-    createdAt: Date.now(),
-  });
+const dayPicker = (days) =>
+  `<fieldset><legend>Days</legend><div class="chips">${DAY_NAMES.map((d, i) => `<label class="chip"><input type="checkbox" name="day" value="${i}" ${days.includes(i) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></fieldset>`;
+const pickedDays = (form) => [...form.querySelectorAll('[name="day"]:checked')].map((x) => Number(x.value));
+
+actions.editHabit = (el) => {
+  const h = data.habits.find((x) => x.id === el.dataset.id);
+  openSheet(
+    h ? "Edit habit" : "New habit",
+    `<form data-form="habit" data-id="${esc(h?.id || "")}">
+    <label>Name<input name="name" maxlength="42" required value="${esc(h?.name)}" placeholder="e.g. 10 min stretching"></label>
+    <label>Category<select name="category">${CATEGORIES.map((c) => `<option ${h?.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+    <label>Target (optional)<input name="target" maxlength="50" value="${esc(h?.target)}" placeholder="e.g. 2 litres of water"></label>
+    ${dayPicker(h?.days || [])}<p class="hint">No day selected means every day. Other days are rest days and keep the streak.</p>
+    <button class="btn primary" type="submit">Save habit</button>
+    ${h ? `<div class="pair"><button type="button" class="btn" data-act="archiveHabit" data-id="${esc(h.id)}">${icon("archive")}Archive</button><button type="button" class="btn danger" data-act="deleteHabit" data-id="${esc(h.id)}">${icon("trash-2")}Delete</button></div>` : ""}
+    </form>`,
+  );
+};
+const forms = {};
+forms.habit = (form) => {
+  const name = form.elements.name.value.trim();
+  if (!name) return toast("Give the habit a name.");
+  const values = { name, category: form.elements.category.value, target: form.elements.target.value.trim(), days: pickedDays(form) };
+  const h = data.habits.find((x) => x.id === form.dataset.id);
+  if (h) Object.assign(h, values);
+  else data.habits.push({ id: uid(), logs: [], created: todayKey(), ...values });
   save();
-  renderMuscleProgress();
-  e.target.reset();
-  $("muscleModal").close();
-  toast("Muscle progress saved.");
-});
+  closeSheet();
+  render();
+  toast(h ? "Habit updated." : "Habit added.");
+};
+actions.archiveHabit = (el) => {
+  const h = data.habits.find((x) => x.id === el.dataset.id);
+  h.archived = !h.archived;
+  save();
+  closeSheet();
+  render();
+  toast(h.archived ? "Habit archived. Its history is kept." : "Habit restored.");
+};
+actions.deleteHabit = (el) => {
+  const h = data.habits.find((x) => x.id === el.dataset.id);
+  if (!confirm(`Delete "${h.name}" and its whole history? Archive keeps the history.`)) return;
+  data.habits = data.habits.filter((x) => x !== h);
+  save();
+  closeSheet();
+  render();
+};
 
+// ---- Settings ----
 let installPrompt = null;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  installPrompt = e;
-  $("installBtn").hidden = false;
-});
-$("installBtn").addEventListener("click", async () => {
-  if (!installPrompt) return;
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+actions.settings = () =>
+  openSheet(
+    "Settings",
+    `<p class="hint">Everything is stored on this device only. Export regularly: clearing Safari data or deleting the app removes it.</p>
+    <button class="btn primary" data-act="exportData">${icon("download")}Export data (JSON)</button>
+    <label class="btn">${icon("upload")}Import data<input type="file" accept="application/json,.json" data-change="importFile" hidden></label>
+    ${localStorage.getItem(BACKUP_KEY) ? `<button class="btn" data-act="exportBackup">Download the copy from before version 2</button>` : ""}
+    ${locked ? `<button class="btn" data-act="exportRaw">Download the unreadable data</button>` : ""}
+    <label>Rest timer after a set<select data-change="restSetting">${[0, 60, 90, 120, 180].map((s) => `<option value="${s}" ${restSeconds() === s ? "selected" : ""}>${s ? s + " seconds" : "Off"}</option>`).join("")}</select></label>
+    ${installPrompt ? `<button class="btn" data-act="install">Install app</button>` : `<p class="hint">iPhone: open in Safari, tap Share, then Add to Home Screen.</p>`}`,
+  );
+actions.exportData = () => download(`gymtrack-${todayKey()}.json`, exportText());
+actions.exportBackup = () => download("gymtrack-before-v2.json", localStorage.getItem(BACKUP_KEY));
+actions.exportRaw = () => download("gymtrack-raw.txt", localStorage.getItem(STORAGE_KEY));
+actions.install = async () => {
   installPrompt.prompt();
   await installPrompt.userChoice;
   installPrompt = null;
-  $("installBtn").hidden = true;
-});
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  // Reload once when a new version takes over, but never while a form is open.
-  let reloading = !navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloading || document.querySelector("dialog[open]")) return;
-    reloading = true;
-    location.reload();
+  closeSheet();
+};
+const changes = {};
+changes.importFile = async (input) => {
+  const file = input.files[0];
+  if (!file) return;
+  if (!confirm("Replace everything in the app with this backup? Your current data is kept aside once, but export it first if unsure.")) return (input.value = "");
+  const error = importData(await file.text());
+  input.value = "";
+  if (error) return toast(error);
+  closeSheet();
+  render();
+  toast("Data imported.");
+};
+changes.restSetting = (el) => writeStore("gymtrack-rest", el.value);
+const restSeconds = () => Number(localStorage.getItem("gymtrack-rest") ?? 90);
+
+actions.tab = (el) => showPage(el.dataset.page);
+actions.closeSheet = closeSheet;
+
+function start() {
+  for (const p of PAGES) $("nav-" + p).insertAdjacentHTML("afterbegin", icon($("nav-" + p).dataset?.icon));
+  $("settingsBtn").innerHTML = icon("settings");
+  $("sheetClose").innerHTML = icon("x");
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-act]");
+    if (el && !el.disabled) {
+      actions[el.dataset.act](el);
+      // A toggle inside the calendar sheet has to refresh the sheet too.
+      if (el.dataset.act === "toggleHabit" && $("sheet").open) calendarSheet(el.dataset.day);
+    }
   });
-  window.addEventListener("load", () =>
-    navigator.serviceWorker
-      .register("./service-worker.js", { updateViaCache: "none" })
-      .then((registration) =>
-        document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) registration.update().catch(() => {});
-        }),
-      )
-      .catch(() => {}),
-  );
+  document.addEventListener("submit", (e) => {
+    const name = e.target.dataset.form;
+    if (!name) return;
+    e.preventDefault();
+    forms[name](e.target);
+  });
+  document.addEventListener("change", (e) => changes[e.target.dataset.change]?.(e.target));
+  document.addEventListener("input", (e) => changes[e.target.dataset.input]?.(e.target));
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+  });
+  // Midnight can pass while the app sits in the background.
+  let shownDay = todayKey();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || shownDay === todayKey()) return;
+    shownDay = selectedDay = todayKey();
+    calendarMonth = shownDay.slice(0, 7);
+    render();
+  });
+  // Another open tab saved: reload its data instead of overwriting it later.
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      data = migrate(JSON.parse(e.newValue));
+      render();
+    }
+  });
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    // Reload once when a new version takes over, but never while a form is open.
+    let reloading = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading || $("sheet").open) return;
+      reloading = true;
+      location.reload();
+    });
+    window.addEventListener("load", () =>
+      navigator.serviceWorker
+        .register("./service-worker.js", { updateViaCache: "none" })
+        .then((r) => document.addEventListener("visibilitychange", () => !document.hidden && r.update().catch(() => {})))
+        .catch(() => {}),
+    );
+  }
+  showPage(tab);
+  if (session && localStorage.getItem("gymtrack-session-open") === "1") openSession();
 }
-render();

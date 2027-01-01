@@ -3,99 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GymTrack">
   <meta name="description" content="Your training, habits and progress in one place.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/style.css">
-  <title>GymTrack — Build your consistency</title>
+  <title>GymTrack</title>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app">
     <header class="topbar">
-      <span class="date" id="todayLabel"></span>
-      <button class="icon-button" id="installBtn" aria-label="Install app" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg></button>
-      <div class="streak" title="Day streak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg><strong id="streakCount">0</strong><span class="sr-only">day streak</span></div>
+      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true"><path d="M44 12a17 17 0 1 0 4 18v-6H33"/><path d="M8 17v14M3 21v6M56 17v14M61 21v6M49 24h7"/></svg>
+      <div class="brand"><strong>Gym<span>Track</span></strong><small>Train. Track. Improve.</small></div>
+      <button class="icon-btn round" id="settingsBtn" data-act="settings" aria-label="Settings"></button>
     </header>
-
-    <main id="appMain">
-      <section class="page active" id="homePage" aria-labelledby="greeting">
-        <h1 id="greeting">Today</h1>
-        <div class="week-card" id="weekSummary"></div>
-        <button class="primary-button full-button" data-open-workout><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Log workout</button>
-        <div class="section-heading"><h2>Today's habits</h2><button class="text-button" data-go="habits">See all</button></div>
-        <div class="progress-track"><div class="progress-fill" id="dailyBar"></div></div>
-        <p class="hint" id="completedCount"></p>
-        <div class="habit-list" id="homeHabits"></div>
-      </section>
-
-      <section class="page" id="workoutsPage" aria-labelledby="workoutsTitle">
-        <h1 id="workoutsTitle">Workouts</h1>
-        <div class="stats"><div class="stat"><strong id="workoutWeekCount">0</strong><span>This week</span></div><div class="stat"><strong id="workoutTotal">0</strong><span>All time</span></div></div>
-        <button class="primary-button full-button" id="openWorkoutModal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Log workout</button>
-        <div class="timer"><span id="timerText">Rest timer</span><button type="button" data-rest="60">1:00</button><button type="button" data-rest="90">1:30</button><button type="button" data-rest="180">3:00</button></div>
-        <button class="text-button wide" id="repeatLast" hidden></button>
-        <div class="section-heading"><h2>History</h2></div>
-        <div class="list" id="workoutList"></div>
-      </section>
-
-      <section class="page" id="coachPage" aria-labelledby="coachTitle">
-        <h1 id="coachTitle">Coach</h1>
-        <form class="key-card" id="keyForm" hidden>
-          <h2>Connect your AI coach</h2>
-          <p>Paste a Google Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. It is stored only on this device.</p>
-          <p>Your messages and a summary of your workouts and habits are sent to Google. Turn on billing for the key if you are in the EEA, UK or Switzerland. For adults (18+).</p>
-          <input id="keyInput" type="password" autocomplete="off" placeholder="API key" aria-label="Gemini API key" required>
-          <button class="primary-button full-button" type="submit">Save key</button>
-        </form>
-        <div id="chatBox">
-          <div class="chat-tools"><button type="button" class="text-button" id="clearChat">Clear chat</button><button type="button" class="text-button" id="changeKey">Change key</button></div>
-          <div class="chat-log" id="chatLog" aria-live="polite"></div>
-          <div class="suggestions" id="suggestions"><button type="button">What should I work out today?</button><button type="button">What should I eat after training?</button><button type="button">How was my week?</button></div>
-          <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask your coach" aria-label="Message" maxlength="600" autocomplete="off"><button type="submit">Send</button></form>
-        </div>
-      </section>
-
-      <section class="page" id="habitsPage" aria-labelledby="habitsTitle">
-        <h1 id="habitsTitle">Habits</h1>
-        <div class="stats"><div class="stat"><strong id="habitDone">0</strong><span>Done today</span></div><div class="stat"><strong id="habitStreak">0</strong><span>Day streak</span></div></div>
-        <div class="section-heading"><h2><span id="monthName"></span></h2></div><div class="calendar" id="calendar"></div>
-        <div class="section-heading"><h2>My habits</h2><button class="text-button" id="openHabitModal">Add habit</button></div>
-        <div class="habit-list" id="allHabits"></div>
-      </section>
-
-      <section class="page" id="progressPage" aria-labelledby="progressTitle">
-        <h1 id="progressTitle">Progress</h1>
-        <div class="body-card"><div id="bodyMap"></div><div class="body-legend"><span><i class="l0"></i>Not trained</span><span><i class="l1"></i>1×</span><span><i class="l2"></i>2×</span><span><i class="l3"></i>3×+</span></div><p class="hint">Workouts per muscle, last 7 days</p></div>
-        <div class="section-heading"><h2>Workouts per week</h2></div><div class="weeks" id="weekChart"></div>
-        <div class="section-heading"><h2>Personal records</h2></div><div class="list" id="records"></div>
-        <div class="section-heading"><h2>This week</h2></div>
-        <div class="stats"><div class="stat"><strong id="weeklyHabitCount">0</strong><span>Habit checks</span></div><div class="stat"><strong id="habitRate">0</strong><span>Habit rate</span></div><div class="stat"><strong id="progressWorkouts">0</strong><span>Workouts</span></div></div>
-        <div class="week-bars" id="weekBars"></div><div class="week-days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-        <div class="list" id="activityList"></div>
-        <div class="section-heading"><h2>Muscle journal</h2><button class="text-button" id="openMuscleModal">Log progress</button></div>
-        <div class="muscle-group-grid" id="muscleGroupGrid"></div>
-        <div class="list" id="muscleHistory"></div>
-      </section>
+    <div class="banner" id="banner" role="alert" hidden></div>
+    <main>
+      <section class="page" id="todayPage" aria-label="Today"></section>
+      <section class="page" id="workoutsPage" aria-label="Workouts"></section>
+      <section class="page" id="habitsPage" aria-label="Habits"></section>
+      <section class="page" id="progressPage" aria-label="Progress"></section>
+      <section class="page" id="coachPage" aria-label="Coach"></section>
     </main>
-
-    <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" data-page="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>Today</span></button>
-      <button class="nav-item" data-page="workouts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /> <path d="m2.5 21.5 1.4-1.4" /> <path d="m20.1 3.9 1.4-1.4" /> <path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /> <path d="m9.6 14.4 4.8-4.8" /></svg><span>Workouts</span></button>
-      <button class="nav-item" data-page="coach"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span>Coach</span></button>
-      <button class="nav-item" data-page="habits"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /> <path d="m9 11 3 3L22 4" /></svg><span>Habits</span></button>
-      <button class="nav-item" data-page="progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></svg><span>Progress</span></button>
+    <nav class="tabs" aria-label="Main navigation">
+      <button id="nav-today" data-act="tab" data-page="today" data-icon="house"><span>Today</span></button>
+      <button id="nav-workouts" data-act="tab" data-page="workouts" data-icon="dumbbell"><span>Workouts</span></button>
+      <button id="nav-habits" data-act="tab" data-page="habits" data-icon="circle-check-big"><span>Habits</span></button>
+      <button id="nav-progress" data-act="tab" data-page="progress" data-icon="chart-column"><span>Progress</span></button>
+      <button id="nav-coach" data-act="tab" data-page="coach" data-icon="graduation-cap"><span>Coach</span></button>
     </nav>
   </div>
-
-  <dialog class="modal" id="habitModal"><form id="habitForm" method="dialog"><div class="modal-head"><div><h2>New habit</h2></div><button type="button" class="close-button" data-close="habitModal" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div><label for="habitName">Habit name</label><input id="habitName" maxlength="42" placeholder="e.g. 10 min stretching" required><label for="habitCategory">Category</label><select id="habitCategory"><option value="Training">Training</option><option value="Recovery">Recovery</option><option value="Nutrition">Nutrition</option><option value="Mindset">Mindset</option></select><label for="habitTarget">Daily target <span class="muted">(optional)</span></label><input id="habitTarget" maxlength="50" placeholder="e.g. 2 litres of water"><button class="primary-button full-button" type="submit">Add habit</button></form></dialog>
-
-  <dialog class="modal" id="workoutModal"><form id="workoutForm" method="dialog"><div class="modal-head"><div><h2>Log workout</h2></div><button type="button" class="close-button" data-close="workoutModal" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div><label for="workoutName">Workout name</label><input id="workoutName" maxlength="48" placeholder="e.g. Upper body" required><label for="workoutType">Training type</label><select id="workoutType"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper body</option><option>Lower body</option><option>Full body</option><option>Cardio</option><option>Other</option></select><fieldset class="muscle-pick"><legend>Muscles trained</legend><div class="chips" id="muscleChips"></div><div class="body-preview" id="bodyPreview"></div></fieldset><div class="exercise-box"><span class="box-title">Exercises</span><div id="exerciseRows"></div><datalist id="exerciseList"></datalist><button type="button" class="text-button wide" id="addExercise">Add exercise</button></div><label for="workoutDuration">Duration (minutes)</label><input id="workoutDuration" type="number" min="1" max="600" placeholder="60"><label for="workoutNote">Notes <span class="muted">(optional)</span></label><textarea id="workoutNote" rows="3" maxlength="240" placeholder="How did it go?"></textarea><button class="primary-button full-button" type="submit">Save workout</button></form></dialog>
-  <dialog class="modal" id="muscleModal"><form id="muscleForm" method="dialog"><div class="modal-head"><div><h2>Muscle progress</h2></div><button type="button" class="close-button" data-close="muscleModal" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div><label for="muscleGroup">Muscle group</label><select id="muscleGroup"><option>Chest</option><option>Shoulders</option><option>Back</option><option>Biceps</option><option>Triceps</option><option>Abs</option><option>Quadriceps</option><option>Hamstrings</option><option>Glutes</option><option>Calves</option><option>Traps</option><option>Adductors</option></select><label for="muscleMetric">What are you tracking?</label><select id="muscleMetric"><option value="Strength">Strength / working weight (kg)</option><option value="Measurement">Body measurement (cm)</option><option value="Note">Progress note</option></select><label for="muscleValue">Value <span class="muted">(optional for notes)</span></label><input id="muscleValue" type="number" min="0" step="0.1" placeholder="e.g. 25"><label for="muscleNote">Notes</label><textarea id="muscleNote" rows="3" maxlength="240" placeholder="Exercise, reps, how it felt, measurement details…"></textarea><button class="primary-button full-button" type="submit">Save progress</button></form></dialog>
+  <div class="session" id="session" hidden></div>
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"><div class="sheet-head"><h2 id="sheetTitle"></h2><button class="icon-btn" id="sheetClose" data-act="closeSheet" aria-label="Close"></button></div><div id="sheetBody"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./js/icons.js"></script>
   <script src="./js/body-map.js"></script>
+  <script src="./js/store.js"></script>
   <script src="./js/app.js"></script>
-  <script src="./js/features.js"></script>
+  <script src="./js/workouts.js"></script>
+  <script src="./js/progress.js"></script>
   <script src="./js/coach.js"></script>
 </body>
 </html>
