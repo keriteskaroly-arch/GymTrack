@@ -83,7 +83,7 @@ label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
 .chip{border:1px solid rgba(10,10,10,.25);background:#fff;color:#0a0a0a;border-radius:20px;padding:10px 14px;font-size:14px}
 .chip[aria-pressed="true"]{background:var(--lime);border-color:#0a0a0a;font-weight:700}
 .body-preview{margin-top:12px}.body-preview .body-svg{max-height:220px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 [hidden]{display:none!important}
 
 /* Colour balance: about 55% black, 35% white, 10% lime */
@@ -154,3 +154,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .chat-form{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);bottom:calc(88px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:0 20px}
 .chat-form input{flex:1;background:var(--paper)}
 .chat-form button{border:0;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;padding:0 18px}
+
+/* Fade-ins. Pages use opacity only: a transform would move the fixed chat bar. */
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.page.active{animation:fade .22s ease-out}
+.modal[open]{animation:rise .24s ease-out}
+.modal[open]::backdrop{animation:fade .24s ease-out}
+.exercise-row,.chat-log .bubble:last-child{animation:rise .2s ease-out}
+button{transition:transform .1s ease-out}
+button:active{transform:scale(.96)}
+.chat-form button:active{transform:scale(.94)}
