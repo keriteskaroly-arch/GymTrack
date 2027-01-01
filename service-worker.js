@@ -1,4 +1,4 @@
-const CACHE_NAME = "gymtrack-shell-v12";
+const CACHE_NAME = "gymtrack-shell-v13";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -32,19 +32,16 @@ self.addEventListener("activate", (event) => {
 });
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
+  // Newest version first, saved copy when offline or the network takes over 4 s.
   event.respondWith(
-    caches.match(event.request).then(
-      (cached) =>
-        cached ||
-        fetch(event.request)
-          .then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            }
-            return response;
-          })
-          .catch(() => caches.match("./index.html")),
-    ),
+    fetch(event.request, { cache: "no-cache", signal: AbortSignal.timeout(4000) })
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(async () => (await caches.match(event.request)) || caches.match("./index.html")),
   );
 });

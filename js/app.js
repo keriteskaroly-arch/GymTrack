@@ -376,8 +376,22 @@ $("installBtn").addEventListener("click", async () => {
   $("installBtn").hidden = true;
 });
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  // Reload once when a new version takes over, but never while a form is open.
+  let reloading = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading || document.querySelector("dialog[open]")) return;
+    reloading = true;
+    location.reload();
+  });
   window.addEventListener("load", () =>
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {}),
+    navigator.serviceWorker
+      .register("./service-worker.js", { updateViaCache: "none" })
+      .then((registration) =>
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) registration.update().catch(() => {});
+        }),
+      )
+      .catch(() => {}),
   );
 }
 render();
