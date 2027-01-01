@@ -1,4 +1,4 @@
-const CACHE_NAME = "gymtrack-shell-v14";
+const CACHE_NAME = "gymtrack-shell-v15";
 const APP_SHELL = [
   "./",
   "./index.html",

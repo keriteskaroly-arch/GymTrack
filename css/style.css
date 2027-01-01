@@ -80,6 +80,8 @@ small,.hint{font-size:14px;color:var(--muted)}
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(496px,calc(100% - 16px));display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border:1px solid var(--line);border-radius:30px;background:#17171cf2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px #000a;z-index:5}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;border:0;background:none;color:var(--muted);font-size:13px;padding:0;position:relative;transition:color var(--ease)}
 .tabs .active{color:var(--lime);font-weight:600}.tabs .active::after{content:"";position:absolute;bottom:2px;width:26px;height:3px;border-radius:2px;background:var(--lime)}
+#nav-coach .ic{margin-top:-34px;border-radius:50%;background:var(--lime);color:#0a0a0c;border:4px solid var(--bg);box-sizing:border-box;box-shadow:0 4px 16px #c8ff3d40;width:68px;height:68px;padding:17px}
+#nav-coach.active::after{bottom:2px}
 .segments{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border-radius:16px;padding:4px}
 .segments button{min-height:44px;border:0;border-radius:12px;background:none;font-size:14px;font-weight:600}
 .segments [aria-pressed=true]{background:var(--lime);color:#0a0a0c}
